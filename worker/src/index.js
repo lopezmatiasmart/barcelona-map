@@ -36,8 +36,9 @@ export default {
     const { success } = await env.SEARCH_LIMIT.limit({ key: "all" });
     if (!success) return reply(429, { error: "Too many searches right now. Please try again in a minute." });
 
-    if (!env.GOOGLE_PLACES_API_KEY || !env.ANTHROPIC_API_KEY) {
-      return reply(503, { error: "The live search isn't set up yet: a key is missing." });
+    const missing = ["GOOGLE_PLACES_API_KEY", "ANTHROPIC_API_KEY"].filter((name) => !env[name]);
+    if (missing.length) {
+      return reply(503, { error: `The live search isn't set up yet. Missing: ${missing.join(", ")}.` });
     }
 
     let step = "Google";
