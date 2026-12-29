@@ -52,7 +52,7 @@ $("search").addEventListener("submit", async (event) => {
   $("search").inert = true;
   $("map").inert = true;
   $("find").classList.add("busy");
-  $("status").textContent = "Finding restaurants and scoring each one…";
+  $("status").textContent = "Finding restaurants and scoring each one. This takes about 15 seconds…";
   try {
     const restaurants = await findRestaurants();
     showResults(restaurants, { area: distance(radius()), isExample: !WORKER_URL });

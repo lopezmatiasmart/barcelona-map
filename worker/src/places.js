@@ -29,6 +29,7 @@ export async function findRestaurants({ lat, lng, radius }, apiKey) {
     },
     body: JSON.stringify({
       includedTypes: ["restaurant"],
+      excludedPrimaryTypes: ["hotel", "hostel", "ice_cream_shop"], // Google also lists these as restaurants.
       maxResultCount: 20,
       rankPreference: "POPULARITY",
       languageCode: "en",
