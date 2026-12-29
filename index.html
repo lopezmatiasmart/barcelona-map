@@ -8,12 +8,19 @@
   <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header>
-    <h1>Where should we sell haddock?</h1>
-    <p>Pick an area of Barcelona to see which restaurants fit best.</p>
+    <div>
+      <h1 id="title">Where should we sell haddock?</h1>
+      <p id="intro">Pick an area of Barcelona to see which restaurants fit best.</p>
+    </div>
+    <fieldset id="modes">
+      <legend>Choose a tool</legend>
+      <label><input type="radio" name="mode" value="haddock" checked> <span>Haddock scout</span></label>
+      <label><input type="radio" name="mode" value="solar"> <span>Solar scan</span></label>
+    </fieldset>
   </header>
 
   <main id="picker">
@@ -27,6 +34,17 @@
       <button id="find" class="primary" type="submit" disabled>Find restaurants</button>
       <p id="status" role="status">Click the map to choose a point.</p>
     </form>
+    <section id="solar-results" aria-labelledby="solar-title" hidden>
+      <div>
+        <h2 id="solar-title" tabindex="-1"></h2>
+        <p id="solar-detail"></p>
+        <p class="note">Found by a ready-made model that hasn't been adjusted to Barcelona. In a first check by eye, only about half of the spots were clearly panels. Most of the others were skylights and glass roofs.</p>
+      </div>
+      <div class="actions">
+        <label><input id="photo" type="checkbox" checked> Show aerial photo</label>
+        <button id="rescan" type="button">Scan another area</button>
+      </div>
+    </section>
   </main>
 
   <main id="results" hidden>
@@ -61,7 +79,7 @@
     <p id="empty" hidden></p>
   </main>
 
-  <footer>An independent demo, not made by haddock.</footer>
-  <script type="module" src="main.js?v=4"></script>
+  <footer id="footer">An independent demo, not made by haddock.</footer>
+  <script type="module" src="main.js?v=5"></script>
 </body>
 </html>

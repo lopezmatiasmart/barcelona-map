@@ -50,6 +50,56 @@ footer {
   padding: 0 4px;
 }
 
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+/* Choosing a tool */
+#modes {
+  display: flex;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ebe5d8;
+}
+
+#modes legend,
+#modes input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#modes span {
+  display: block;
+  padding: 8px 16px;
+  border-radius: 10px;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+#modes :checked + span {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgb(61 58 52 / 15%);
+}
+
+#modes :focus-visible + span {
+  outline: 2px solid var(--clay-dark);
+}
+
+#modes:disabled {
+  opacity: 0.6;
+}
+
 header p {
   margin: 4px 0 0;
 }
@@ -228,6 +278,46 @@ button.busy {
   outline-offset: 2px;
 }
 
+/* Solar scan results, below the map */
+#solar-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+#solar-results h2 {
+  font-size: 22px;
+  outline: none;
+}
+
+#solar-results p {
+  margin: 4px 0 0;
+}
+
+#solar-results .note {
+  font-size: 14px;
+}
+
+#solar-results .actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+#photo {
+  width: 18px;
+  height: 18px;
+  margin: 0 4px 0 0;
+  vertical-align: -3px;
+  accent-color: var(--clay-dark);
+}
+
 /* Results */
 #results {
   flex: 1;
@@ -351,6 +441,21 @@ button.busy {
 }
 
 @media (max-width: 760px) {
+  #modes,
+  #modes label {
+    flex: 1;
+    text-align: center;
+  }
+
+  #map {
+    min-height: 340px;
+  }
+
+  #solar-results {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   #search {
     grid-template-columns: auto 1fr;
   }

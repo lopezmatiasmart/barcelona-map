@@ -7,7 +7,19 @@ const BARCELONA = [
   [2.229, 41.468],
 ];
 const CLAY = "#d97757";
+const PANEL = "#ffd21f"; // Bright yellow stands out on both roofs and streets.
 const EMPTY = { type: "FeatureCollection", features: [] };
+
+// Aerial photos of Catalonia, open data (CC BY 4.0) with no key.
+export const PHOTOS = "https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms";
+// The 2026 photos ("ortofoto_color_provisional") are listed there too, but failed to load on 2026-12-29.
+const PHOTO_LAYER = "ortofoto_color_2025";
+export const PHOTO_YEAR = 2025;
+
+// The address of one photo. The box is [west, south, east, north] in web map metres (EPSG:3857).
+export const photoUrl = (box, size) =>
+  `${PHOTOS}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${PHOTO_LAYER}&STYLES=&FORMAT=image/jpeg` +
+  `&CRS=EPSG:3857&WIDTH=${size}&HEIGHT=${size}&BBOX=${box}`;
 
 // A circle on the map, drawn as a 64-sided shape. The radius is in metres.
 function circleAround({ lng, lat }, radius) {
@@ -31,15 +43,27 @@ export function createMap(onPick) {
     container: "map",
     style: {
       ...mapStyle,
-      sources: { ...mapStyle.sources, area: { type: "geojson", data: EMPTY } },
+      sources: {
+        ...mapStyle.sources,
+        photo: {
+          type: "raster", tiles: [photoUrl("{bbox-epsg-3857}", 512)], tileSize: 256, minzoom: 12, maxzoom: 19,
+          attribution: '© <a href="https://www.icgc.cat">Institut Cartogràfic i Geològic de Catalunya</a>',
+        },
+        area: { type: "geojson", data: EMPTY },
+        panels: { type: "geojson", data: EMPTY },
+      },
       layers: [
         ...mapStyle.layers,
+        { id: "photo", type: "raster", source: "photo", layout: { visibility: "none" } },
         { id: "area-fill", type: "fill", source: "area", paint: { "fill-color": CLAY, "fill-opacity": 0.16 } },
         { id: "area-edge", type: "line", source: "area", paint: { "line-color": CLAY, "line-width": 2.5 } },
         {
           id: "area-centre", type: "circle", source: "area", filter: ["==", ["geometry-type"], "Point"],
           paint: { "circle-color": CLAY, "circle-radius": 6, "circle-stroke-color": "#fff", "circle-stroke-width": 2 },
         },
+        { id: "panel-fill", type: "fill", source: "panels", paint: { "fill-color": PANEL, "fill-opacity": 0.2 } },
+        { id: "panel-casing", type: "line", source: "panels", paint: { "line-color": "#3d3a34", "line-width": ["interpolate", ["linear"], ["zoom"], 15, 3, 18, 5] } },
+        { id: "panel-edge", type: "line", source: "panels", paint: { "line-color": PANEL, "line-width": ["interpolate", ["linear"], ["zoom"], 15, 1.5, 18, 2.5] } },
       ],
     },
     bounds: BARCELONA,
@@ -57,7 +81,32 @@ export function createMap(onPick) {
     if (event.key === "Enter") onPick(map.getCenter());
   });
 
+  const setVisible = (id, visible) => map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+
   return {
+    showPhoto(visible) {
+      if (!map.getLayer("photo")) return; // The map is still starting, and the photo starts hidden.
+      setVisible("photo", visible);
+      // Leaves the photo untinted, and the roof under the centre point visible.
+      setVisible("area-fill", !visible);
+      setVisible("area-centre", !visible);
+    },
+    // On small screens the credits cover much of the map, so they fold into the "i" button, as they do on a drag.
+    foldCredits() {
+      map.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
+    },
+    // Each panel is a ring of [longitude, latitude] corners.
+    showPanels(rings) {
+      map.getSource("panels")?.setData({
+        type: "FeatureCollection",
+        features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } })),
+      });
+    },
+    // The building outlines in view, from OpenStreetMap.
+    async buildings() {
+      if (!map.areTilesLoaded() || map.isMoving()) await map.once("idle");
+      return map.querySourceFeatures("tiles", { sourceLayer: "building" });
+    },
     showArea(point, radius) {
       map.getSource("area")?.setData(circleAround(point, radius));
     },
