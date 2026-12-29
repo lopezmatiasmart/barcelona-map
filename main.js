@@ -1,5 +1,5 @@
 import { createMap } from "./map.js?v=3";
-import { WORKER_URL } from "./config.js?v=3";
+import { WORKER_URL } from "./config.js?v=4";
 import { showResults } from "./results.js?v=3";
 
 const $ = (id) => document.getElementById(id);
