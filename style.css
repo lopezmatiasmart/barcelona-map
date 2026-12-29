@@ -1,10 +1,92 @@
-html,
+:root {
+  --cream: #f5f1e8;
+  --paper: #fdfbf6;
+  --line: #e3dccd;
+  --ink: #3d3a34;
+  --clay: #d97757;
+  --clay-dark: #b0532f;
+  --gap: clamp(10px, 2vw, 24px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh; /* keeps the bottom visible under phone browser bars */
   margin: 0;
+  padding: var(--gap);
+  padding-bottom: max(var(--gap), env(safe-area-inset-bottom));
+  background: var(--cream);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0 0 var(--gap) 4px;
+  font: 500 clamp(24px, 3vw, 32px) / 1.1 Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
 }
 
 #map {
-  height: 100vh;
-  height: 100dvh; /* keeps the bottom visible under phone browser bars */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--cream);
+}
+
+#message,
+noscript {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+}
+
+#message[hidden] {
+  display: none;
+}
+
+/* Map controls */
+#map .maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgb(61 58 52 / 10%);
+}
+
+#map .maplibregl-ctrl-group button {
+  width: 40px;
+  height: 40px;
+}
+
+#map .maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+
+#map .maplibregl-ctrl-group button:not(:disabled):hover {
+  background: #f8e6dc;
+}
+
+#map .maplibregl-ctrl-group button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--clay);
+}
+
+#map .maplibregl-ctrl-attrib {
+  background: rgb(253 251 246 / 90%);
+  color: var(--ink);
+}
+
+#map .maplibregl-ctrl-attrib a {
+  color: var(--clay-dark);
 }

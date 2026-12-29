@@ -6,4 +6,4 @@ To run it locally, start a web server in this folder and open http://localhost:8
 
     python3 -m http.server 8000
 
-The map uses [Leaflet](https://leafletjs.com) (included in `vendor/`) and map images from [OpenStreetMap](https://www.openstreetmap.org/copyright).
+The map uses [MapLibre](https://maplibre.org) (included in `vendor/`) and free map data from [OpenFreeMap](https://openfreemap.org), based on [OpenStreetMap](https://www.openstreetmap.org/copyright). To change the map colors, edit the list at the top of `map-style.js`.

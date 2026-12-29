@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Map of Barcelona</title>
   <meta name="description" content="An interactive map of Barcelona.">
+  <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="map" role="application" aria-label="Interactive map of Barcelona"></div>
-  <noscript>This map needs JavaScript to be turned on.</noscript>
-  <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="map.js"></script>
+  <h1>Barcelona</h1>
+  <div id="map" role="region" aria-label="Interactive map of Barcelona">
+    <p id="message" hidden></p>
+    <noscript>This map needs JavaScript to be turned on.</noscript>
+  </div>
+  <script type="module" src="map.js"></script>
 </body>
 </html>
