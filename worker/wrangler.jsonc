@@ -1,0 +1,14 @@
+{
+  "name": "haddock-finder",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    // The only website that browsers may call this Worker from.
+    "ALLOWED_ORIGIN": "https://lopezmatiasmart.github.io"
+  },
+  // The two keys are saved as secrets in the Cloudflare dashboard, never in this file.
+  "ratelimits": [
+    // At most 10 searches a minute in total, to protect the keys.
+    { "name": "SEARCH_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ]
+}

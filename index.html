@@ -3,19 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Map of Barcelona</title>
-  <meta name="description" content="An interactive map of Barcelona.">
+  <title>Where should we sell haddock?</title>
+  <meta name="description" content="Pick an area of Barcelona and see which restaurants fit haddock best.">
   <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-  <h1>Barcelona</h1>
-  <div id="map" role="region" aria-label="Interactive map of Barcelona">
-    <p id="message" hidden></p>
-    <noscript>This map needs JavaScript to be turned on.</noscript>
-  </div>
-  <script type="module" src="map.js?v=2"></script>
+  <header>
+    <h1>Where should we sell haddock?</h1>
+    <p>Pick an area of Barcelona to see which restaurants fit best.</p>
+  </header>
+
+  <main id="picker">
+    <div id="map" role="region" aria-label="Map of Barcelona. Press Enter on the map to pick its centre.">
+      <p id="message" hidden></p>
+      <noscript>This map needs JavaScript to be turned on.</noscript>
+    </div>
+    <form id="search">
+      <label for="radius">Radius <output id="radius-text" for="radius">300 m</output></label>
+      <input id="radius" type="range" min="300" max="2000" step="100" value="300">
+      <button id="find" class="primary" type="submit" disabled>Find restaurants</button>
+      <p id="status" role="status">Click the map to choose a point.</p>
+    </form>
+  </main>
+
+  <main id="results" hidden>
+    <div class="bar">
+      <button id="back" type="button">← Back to the map</button>
+      <h2 id="results-title" tabindex="-1"></h2>
+    </div>
+    <p id="example-note" class="note" hidden>These are invented example restaurants. Real ones appear once the live search is connected.</p>
+    <p id="credit" class="note" hidden>Restaurant details from <span translate="no">Google Maps</span>. Scores and reasons written by Claude, which can make mistakes.</p>
+    <div class="filters">
+      <label>Sort by
+        <select id="sort">
+          <option value="score">Best fit</option>
+          <option value="score-low">Worst fit</option>
+          <option value="rating">Google rating</option>
+          <option value="reviews">Most reviews</option>
+        </select>
+      </label>
+      <label>Cuisine <select id="cuisine"></select></label>
+      <label>Price
+        <select id="price">
+          <option value="">Any</option>
+          <option value="1">€</option>
+          <option value="2">€€</option>
+          <option value="3">€€€</option>
+          <option value="4">€€€€</option>
+          <option value="unknown">Not listed</option>
+        </select>
+      </label>
+    </div>
+    <ol id="list"></ol>
+    <p id="empty" hidden></p>
+  </main>
+
+  <footer>An independent demo, not made by haddock.</footer>
+  <script type="module" src="main.js?v=3"></script>
 </body>
 </html>
