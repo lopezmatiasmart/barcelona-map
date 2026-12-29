@@ -1,11 +1,11 @@
 {
-  "name": "haddock-finder",
+  "name": "barcelona-map",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --test"
+    "test": "node --test worker/test/worker.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

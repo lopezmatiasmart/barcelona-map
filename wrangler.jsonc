@@ -1,6 +1,6 @@
 {
-  "name": "haddock-finder",
-  "main": "src/index.js",
+  "name": "barcelona-map",
+  "main": "worker/src/index.js",
   "compatibility_date": "2026-12-01",
   "vars": {
     // The only website that browsers may call this Worker from.

@@ -65,6 +65,8 @@ test("rejects bad input, other sites and too many searches without calling anyon
   assert.equal((await worker.fetch(post(null), env())).status, 400);
   assert.equal((await worker.fetch(post(search, "https://other.test"), env())).status, 403);
   assert.equal((await worker.fetch(post(search), env(false))).status, 429);
+  const noKey = await worker.fetch(post(search), { ...env(), ANTHROPIC_API_KEY: undefined });
+  assert.equal(noKey.status, 503);
   assert.equal(calls.length, 0);
 });
 

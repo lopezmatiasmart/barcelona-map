@@ -36,15 +36,21 @@ export default {
     const { success } = await env.SEARCH_LIMIT.limit({ key: "all" });
     if (!success) return reply(429, { error: "Too many searches right now. Please try again in a minute." });
 
+    if (!env.GOOGLE_PLACES_API_KEY || !env.ANTHROPIC_API_KEY) {
+      return reply(503, { error: "The live search isn't set up yet: a key is missing." });
+    }
+
+    let step = "Google";
     try {
       const found = await findRestaurants(search, env.GOOGLE_PLACES_API_KEY);
+      step = "Claude";
       const restaurants = found.length ? await scoreRestaurants(found, env.ANTHROPIC_API_KEY) : [];
       return reply(200, {
         restaurants: restaurants.map(({ types, website, hoursListed, ...shown }) => shown),
       });
     } catch (error) {
       console.error(error); // Shown in the Worker's logs, never to visitors.
-      return reply(502, { error: "The search didn't work. Please try again in a moment." });
+      return reply(502, { error: `${step} didn't answer the search. Please try again in a moment.` });
     }
   },
 };
