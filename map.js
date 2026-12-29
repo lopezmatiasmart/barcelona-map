@@ -1,5 +1,5 @@
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
-import { mapStyle } from "./map-style.js";
+import { mapStyle } from "./map-style.js?v=2";
 
 // South-west and north-east corners of the city of Barcelona, as [longitude, latitude].
 const BARCELONA = [
