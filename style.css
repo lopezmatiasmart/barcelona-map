@@ -200,6 +200,21 @@ noscript {
   background: var(--paper);
 }
 
+#search.solar {
+  grid-template-columns: auto auto 1fr;
+}
+
+/* Keeps the map a good size when the list makes the page long. */
+#map:has(~ #prospects:not([hidden])) {
+  flex: none;
+  height: clamp(340px, 62vh, 640px);
+}
+
+#map.drawing {
+  border-color: var(--clay);
+  box-shadow: 0 0 0 2px var(--clay);
+}
+
 #radius {
   width: 100%;
   height: 24px;
@@ -316,6 +331,58 @@ button.busy {
   margin: 0 4px 0 0;
   vertical-align: -3px;
   accent-color: var(--clay-dark);
+}
+
+/* Buildings without panels */
+#prospects {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+#prospects .bar {
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+#prospects-note {
+  max-width: 80ch;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+#prospects-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#prospects-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+
+#prospects-list button:hover,
+#prospects-list [aria-current] {
+  background: #f8e6dc;
+}
+
+#prospects-list span:last-child {
+  flex-shrink: 0;
+  color: var(--soft);
+}
+
+#more {
+  margin-top: 12px;
 }
 
 /* Results */
@@ -460,7 +527,11 @@ button.busy {
     grid-template-columns: auto 1fr;
   }
 
-  #find,
+  #search.solar {
+    grid-template-columns: auto 1fr;
+  }
+
+  #search:not(.solar) #find,
   #status {
     grid-column: 1 / -1;
   }
