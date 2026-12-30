@@ -30,13 +30,14 @@ The Worker only answers this website and allows about 10 searches a minute. That
 
 # Which rooftops have solar panels?
 
-Pick a point and a radius of up to 500 m. The site looks at aerial photos of the area, outlines what looks like solar panels, and counts how many buildings have them. It needs no key or account, because everything runs in the visitor's browser.
+Draw an area of up to 1 km by 1 km. The site looks at aerial photos of it and outlines what looks like solar panels. Then it lists the addresses of the buildings where it found none, as potential customers, with the biggest first. The list can be downloaded as a spreadsheet file (CSV). It needs no key or account, because everything runs in the visitor's browser.
 
 - **Photos** come from the Institut Cartogràfic i Geològic de Catalunya, at 25 cm per pixel. The layer and year are at the top of `map.js`.
 - **The model** (`models/solar-panels.onnx`) marks solar panels pixel by pixel. It is an unchanged SegFormer-B0 by Gabriel Kasmi, trained on French aerial photos, converted to run in a browser. `solar-worker.js` runs it in the background.
-- **Buildings** come from OpenStreetMap. `solar-shapes.js` groups the marked pixels, drops groups that are small or not on a building, and counts the buildings.
+- **Buildings** come from OpenStreetMap. `solar-shapes.js` groups the marked pixels, drops groups that are small or not on a building, and matches the rest to buildings.
+- **Addresses** come from the city's open data, saved in `data/addresses.json`. Each one goes to the building it is on, or the nearest within 15 m. Run `python3 tools/update-addresses.py` to refresh them. The city's file was last updated in November 2024.
 
-**How good is it?** This is a first version with nothing trained on Barcelona. Checking 79 detections of at least 8 m² by eye in Gràcia, Eixample and Poblenou, about half were clearly panels. Most of the rest were skylights and glass roofs. Panels it misses weren't measured, so read the percentage as a rough guess.
+**How good is it?** This is a first version with nothing trained on Barcelona. Checking 79 detections of at least 8 m² by eye in Gràcia, Eixample and Poblenou, about half were clearly panels. Most of the rest were skylights and glass roofs. Panels it misses weren't measured, so read the percentage as a rough guess. The list has the same limits: it can include buildings whose panels were missed, and leave out buildings whose skylight was mistaken for panels.
 
 # Development
 
@@ -54,3 +55,5 @@ Browsers keep old copies of files for a few minutes. When you change a `.css` or
 The map uses [MapLibre](https://maplibre.org) (included in `vendor/`) and free map data from [OpenFreeMap](https://openfreemap.org), based on [OpenStreetMap](https://www.openstreetmap.org/copyright). Its colors are at the top of `map-style.js`.
 
 The aerial photos are © [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat), CC BY 4.0. The solar panel model is by [Gabriel Kasmi](https://huggingface.co/gabrielkasmi/bdappv-models/tree/main/segformer-b0), CC BY 4.0, converted to ONNX. Its SegFormer design comes from NVIDIA, whose own release is for non-commercial use, so check the terms before using it in a business. It runs on [ONNX Runtime](https://onnxruntime.ai) (MIT, included in `vendor/`).
+
+The addresses are from [Open Data BCN](https://opendata-ajuntament.barcelona.cat/data/en/dataset/taula-direle), Ajuntament de Barcelona, CC BY 4.0.

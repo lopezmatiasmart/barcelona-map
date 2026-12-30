@@ -1,4 +1,5 @@
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
+import { boxAround, boxSize } from "./solar-shapes.js?v=2";
 import { mapStyle } from "./map-style.js?v=2";
 
 // South-west and north-east corners of the city of Barcelona, as [longitude, latitude].
@@ -38,6 +39,13 @@ function circleAround({ lng, lat }, radius) {
   };
 }
 
+const boxRing = ({ west, south, east, north }) =>
+  [[west, south], [east, south], [east, north], [west, north], [west, south]];
+const shapes = (rings) => ({
+  type: "FeatureCollection",
+  features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } })),
+});
+
 export function createMap(onPick) {
   const map = new maplibregl.Map({
     container: "map",
@@ -51,6 +59,7 @@ export function createMap(onPick) {
         },
         area: { type: "geojson", data: EMPTY },
         panels: { type: "geojson", data: EMPTY },
+        chosen: { type: "geojson", data: EMPTY },
       },
       layers: [
         ...mapStyle.layers,
@@ -61,6 +70,8 @@ export function createMap(onPick) {
           id: "area-centre", type: "circle", source: "area", filter: ["==", ["geometry-type"], "Point"],
           paint: { "circle-color": CLAY, "circle-radius": 6, "circle-stroke-color": "#fff", "circle-stroke-width": 2 },
         },
+        { id: "chosen-casing", type: "line", source: "chosen", paint: { "line-color": "#fff", "line-width": 7 } },
+        { id: "chosen-edge", type: "line", source: "chosen", paint: { "line-color": CLAY, "line-width": 4 } },
         { id: "panel-fill", type: "fill", source: "panels", paint: { "fill-color": PANEL, "fill-opacity": 0.2 } },
         { id: "panel-casing", type: "line", source: "panels", paint: { "line-color": "#3d3a34", "line-width": ["interpolate", ["linear"], ["zoom"], 15, 3, 18, 5] } },
         { id: "panel-edge", type: "line", source: "panels", paint: { "line-color": PANEL, "line-width": ["interpolate", ["linear"], ["zoom"], 15, 1.5, 18, 2.5] } },
@@ -97,10 +108,15 @@ export function createMap(onPick) {
     },
     // Each panel is a ring of [longitude, latitude] corners.
     showPanels(rings) {
-      map.getSource("panels")?.setData({
-        type: "FeatureCollection",
-        features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } })),
-      });
+      map.getSource("panels")?.setData(shapes(rings));
+    },
+    // Outlines one building and moves to it, or clears the outline when there is no ring.
+    showBuilding(ring) {
+      map.getSource("chosen")?.setData(shapes(ring ? [ring] : []));
+      if (!ring) return;
+      const bounds = new maplibregl.LngLatBounds();
+      ring.forEach((corner) => bounds.extend(corner));
+      map.fitBounds(bounds, { padding: 80, maxZoom: 19, duration: 600 });
     },
     // The building outlines in view, from OpenStreetMap.
     async buildings() {
@@ -115,6 +131,68 @@ export function createMap(onPick) {
       const bounds = new maplibregl.LngLatBounds();
       area.geometry.coordinates[0].forEach((corner) => bounds.extend(corner));
       map.fitBounds(bounds, { padding: 60, maxZoom: 16, duration: 600 });
+    },
+    showBox(box) {
+      map.getSource("area")?.setData(box ? shapes([boxRing(box)]) : EMPTY);
+    },
+    zoomToBox({ west, south, east, north }) {
+      map.fitBounds([[west, south], [east, north]], { padding: 40, maxZoom: 18, duration: 600 });
+    },
+    // Lets the person drag out a box, no longer than `longest` metres on a side. A click or the
+    // Enter key makes a box of `usual` metres instead. Returns a function that stops the drawing.
+    drawBox({ longest, usual, onChange, onDone }) {
+      const canvas = map.getCanvas();
+      const stop = new AbortController();
+      const gestures = [map.dragPan, map.touchZoomRotate, map.doubleClickZoom, map.boxZoom];
+      const finish = () => {
+        stop.abort();
+        gestures.forEach((gesture) => gesture.enable());
+        map.touchZoomRotate.disableRotation();
+        canvas.style.touchAction = "";
+      };
+      gestures.forEach((gesture) => gesture.disable());
+      canvas.style.touchAction = "none";
+
+      const place = (event) => {
+        const { left, top } = canvas.getBoundingClientRect();
+        return map.unproject([event.clientX - left, event.clientY - top]);
+      };
+      const boxTo = (from, to) => {
+        const [across, up] = boxSize({
+          west: Math.min(from.lng, to.lng), east: Math.max(from.lng, to.lng),
+          south: Math.min(from.lat, to.lat), north: Math.max(from.lat, to.lat),
+        });
+        const lng = from.lng + (to.lng - from.lng) * Math.min(1, longest / (across || 1));
+        const lat = from.lat + (to.lat - from.lat) * Math.min(1, longest / (up || 1));
+        return {
+          west: Math.min(from.lng, lng), east: Math.max(from.lng, lng),
+          south: Math.min(from.lat, lat), north: Math.max(from.lat, lat),
+        };
+      };
+
+      let start = null;
+      const on = (type, action) => canvas.addEventListener(type, action, { signal: stop.signal });
+      on("pointerdown", (event) => {
+        if (event.button !== 0 || start) return;
+        canvas.setPointerCapture(event.pointerId);
+        start = { id: event.pointerId, x: event.clientX, y: event.clientY, place: place(event) };
+      });
+      on("pointermove", (event) => {
+        if (start?.id === event.pointerId) onChange(boxTo(start.place, place(event)));
+      });
+      on("pointerup", (event) => {
+        if (start?.id !== event.pointerId) return;
+        const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6;
+        finish();
+        onDone(moved ? boxTo(start.place, place(event)) : boxAround(start.place, usual));
+      });
+      on("pointercancel", () => { start = null; });
+      on("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        finish();
+        onDone(boxAround(map.getCenter(), usual));
+      });
+      return finish;
     },
   };
 }

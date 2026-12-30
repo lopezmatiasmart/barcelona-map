@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <header>
@@ -24,12 +24,13 @@
   </header>
 
   <main id="picker">
-    <div id="map" role="region" aria-label="Map of Barcelona. Press Enter on the map to pick its centre.">
+    <div id="map" role="region" aria-label="Map of Barcelona. Press Enter on the map to pick the area at its centre.">
       <p id="message" hidden></p>
       <noscript>This map needs JavaScript to be turned on.</noscript>
     </div>
     <form id="search">
-      <label for="radius">Radius <output id="radius-text" for="radius">300 m</output></label>
+      <button id="draw" type="button" hidden>Draw an area</button>
+      <label id="radius-label" for="radius">Radius <output id="radius-text" for="radius">300 m</output></label>
       <input id="radius" type="range" min="300" max="2000" step="100" value="300">
       <button id="find" class="primary" type="submit" disabled>Find restaurants</button>
       <p id="status" role="status">Click the map to choose a point.</p>
@@ -44,6 +45,15 @@
         <label><input id="photo" type="checkbox" checked> Show aerial photo</label>
         <button id="rescan" type="button">Scan another area</button>
       </div>
+    </section>
+    <section id="prospects" aria-labelledby="prospects-title" hidden>
+      <div class="bar">
+        <h2 id="prospects-title"></h2>
+        <button id="download" type="button">Download the list</button>
+      </div>
+      <p id="prospects-note" class="note"></p>
+      <ol id="prospects-list"></ol>
+      <button id="more" type="button" hidden>Show all</button>
     </section>
   </main>
 
@@ -80,6 +90,6 @@
   </main>
 
   <footer id="footer">An independent demo, not made by haddock.</footer>
-  <script type="module" src="main.js?v=5"></script>
+  <script type="module" src="main.js?v=6"></script>
 </body>
 </html>
